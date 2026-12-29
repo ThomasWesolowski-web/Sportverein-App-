@@ -1,5 +1,5 @@
 // Bei jeder Änderung an der App die Nummer erhöhen, sonst bleibt auf dem iPhone die alte Version.
-const VERSION = 2;
+const VERSION = 3;
 const PREFIX = 'drillwerk-';
 const CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
