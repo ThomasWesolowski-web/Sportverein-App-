@@ -1,6 +1,6 @@
 # Drillwerk Training
 
-Eigenständige Fitness-App (Calisthenics, Statik, Military Fitness) mit Trainingsplan von Anfänger bis Profi, Timer und 41 animierten Übungen. Sie nutzt nur diesen Ordner und ist von der Sportverein-App unabhängig.
+Eigenständige Fitness-App (Calisthenics, Statik, Military Fitness) mit Trainingsplan von Anfänger bis Profi, Timer und 56 animierten Übungen. Sie nutzt nur diesen Ordner und ist von der Sportverein-App unabhängig.
 
 ## Auf dem iPhone installieren
 
