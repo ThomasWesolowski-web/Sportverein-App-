@@ -3,7 +3,7 @@
 const rad=Math.PI/180;
 const mir=v=>[v[0],v[1],-v[2]];
 // Hand: w Zielpunkt, e Ellbogenrichtung, d Fingerrichtung, m Handfläche, a 1=feste Fingerrichtung 0=in Verlängerung des Unterarms, g 1=Griffpunkt statt Handgelenk, f Fingerbeugung
-const H=(w,e=[-1,0,.3],o={})=>({w,e,d:[1,0,0],m:[0,0,-1],a:0,g:0,f:.28,...o});
+const H=(w,e=[-1,0,.3],o={})=>({w,e,d:[1,0,0],m:[0,0,-1],a:0,g:0,f:.2,...o});
 // so(Winkel,von,bis,f): f(v) mit dem v, bei dem die Ellbogen genau so weit gebeugt sind
 const so=(z,l,h,f)=>({so:[z,l,h,f]});
 // x=1 Hand liegt fest auf, sonst schwingt sie um die Schulter
@@ -49,11 +49,11 @@ const HSF=(x,y,z=.07)=>A([x,y,z],[-1,0,.1],{d:[-.75,.66,.1]});
  K.pronerow={k:[[P([-.0,.155],90,{c:88,n:76,hr:H([.94,.07,.24],[0,.4,1],{d:[1,0,0],m:[0,-1,0],a:1,f:.3}),fr:f}),900,150],[P([-.0,.155],88,{c:74,n:72,hr:H([.52,.17,.36],[-1,.8,.6],{d:[1,.1,0],m:[0,-1,0],a:1,f:1}),fr:f}),900,650]],ph:['Fäuste zur Schulter ziehen','Arme wieder strecken'],cam:28}}
 const BAR=2.32,hb=(z=.27)=>H([.10,BAR,z],[.35,-1,.75],GR);
 const kn=(x,y,z=.08)=>A([x,y,z],[1,0,.08],{d:[-.3,-1,0]});
-const HNG=so(5,.95,1.6,v=>P([.04,v],3,{hr:hb(),fr:kn(-.33,v-.69),n:0})),TOP=so(137,1.45,2.0,v=>P([-.10,v],11,{c:-3,hr:hb(),fr:kn(-.48,v-.66),n:-8}));
+const HNG=so(5,.95,1.6,v=>P([.04,v],3,{hr:hb(),fr:kn(-.33,v-.69),n:0})),TOP=P([-.125,1.755],11,{c:-3,hr:hb(),fr:kn(-.49,1.095),n:-10});
 K.negpull={k:[[HNG,600,350],[TOP,4200,450]],bar:[.10,BAR],ph:['Mit Stuhl oder Sprung nach oben','Fünf Sekunden langsam ablassen'],cam:32};
 K.pullup={k:[[HNG,1000,250],[TOP,1300,350]],bar:[.10,BAR],ph:['Hochziehen, ausatmen','Kontrolliert ablassen'],cam:32};
 K.klimmhang={k:[[HNG,1000,300],[TOP,1100,3600]],bar:[.10,BAR],ph:['Kinn über die Stange','Halten, weiteratmen'],cam:32};
-{const g=(y,x=.862)=>A([x,y,.07],[0,1,.05],{d:[.6,.8,0]});K.lpull={k:[[so(5,.95,1.6,v=>P([.0,v],-4,{c:4,hr:hb(),fr:g(v+.03),n:0})),1100,250],[so(137,1.45,2.0,v=>P([-.12,v],-4,{c:-2,hr:hb(),fr:g(v+.03,.745),n:-8})),1400,350]],bar:[.10,BAR],ph:['Ziehen, Beine bleiben waagerecht','Kontrolliert ablassen'],cam:32}}
+{const g=(y,x=.862)=>A([x,y,.07],[0,1,.05],{d:[.6,.8,0]});K.lpull={k:[[so(5,.95,1.6,v=>P([.0,v],-4,{c:4,hr:hb(),fr:g(v+.03),n:0})),1100,250],[P([-.12,1.75],-4,{c:-2,hr:hb(),fr:g(1.78,.745),n:-10}),1400,350]],bar:[.10,BAR],ph:['Ziehen, Beine bleiben waagerecht','Kontrolliert ablassen'],cam:32}}
 K.hang={k:[[so(5,.95,1.6,v=>P([.05,v],3,{hr:hb(.25),fr:A([.0,v-.862,.07],[1,0,.05],{d:[.5,-.86,0]}),n:0})),1700,600],[so(12,.95,1.6,v=>P([.05,v],2,{hr:hb(.25),fr:A([.02,v-.862,.07],[1,0,.05],{d:[.5,-.86,0]}),n:0})),1700,900]],bar:[.10,BAR],ph:['Schultern nach unten ziehen','Ruhig hängen'],cam:32};
 // ---------- Beine
 const fw=(y=1.3,x=.62)=>H([x,y,.17],[-.2,-1,.4],{m:[0,-1,0],a:0,f:.1,st:1});
