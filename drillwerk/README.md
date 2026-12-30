@@ -14,7 +14,7 @@ Trainings und Einstellungen liegen nur auf dem Gerät. Unter *Fortschritt → Si
 
 ## 3D-Figur
 
-Ordner `3d/`: `posen.js` enthält alle Bewegungen als Schlüsselbilder in Metern, `figur.js` zeichnet sie, `bilder/` sind daraus erzeugte Vorschauen. Der Körper (`fig.bin`) ist aus Daten von MakeHuman abgeleitet (CC0 1.0, https://github.com/makehumancommunity/makehuman). Darstellung mit three.js (MIT, siehe `3d/LICENSE-three.txt`).
+Ordner `3d/`: `posen.js` enthält alle Bewegungen als Schlüsselbilder in Metern, `figur.js` zeichnet sie, `bilder/` sind daraus erzeugte Vorschauen. Der Körper (`fig.bin`, `haut.webp`, `relief.webp`) stammt aus der Microsoft Rocketbox Avatar Library (MIT, siehe `3d/LICENSE-rocketbox.txt`, https://github.com/microsoft/Microsoft-Rocketbox): Sports_Male_01 mit den Schuhen von Sports_Male_04, Shorts neu eingefärbt, an das eigene Skelett angepasst. Die Muskelbereiche gehen auf MakeHuman-Daten zurück (CC0). Darstellung mit three.js (MIT, siehe `3d/LICENSE-three.txt`).
 
 ## Ändern
 

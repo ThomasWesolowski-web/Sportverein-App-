@@ -1,29 +1,30 @@
-// 3D-Trainingsfigur: Körper aus MakeHuman-Daten (CC0), Bewegungen aus posen.js
+// 3D-Trainingsfigur: Körper aus Microsoft Rocketbox (MIT), Bewegungen aus posen.js
 import * as T from './three.module.min.js';
 import {KF,pack} from './posen.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),va=a=>V(a[0],a[1],a[2]),rad=Math.PI/180;
 const fail={};
 export async function ladeFigur(base='./'){
- const [meta,buf]=await Promise.all([fetch(base+'fig.json').then(r=>r.json()),fetch(base+'fig.bin').then(r=>r.arrayBuffer())]);
+ const bild=(f,srgb)=>new T.TextureLoader().loadAsync(base+f).then(t=>{t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;return t});
+ const [haut,relief,meta,buf]=await Promise.all([bild('haut.webp',1),bild('relief.webp'),fetch(base+'fig.json').then(r=>r.json()),fetch(base+'fig.bin').then(r=>r.arrayBuffer())]);
  const n=meta.n;let o=0;const take=(C,c)=>{const a=new C(buf,o,c);o+=a.byteLength;return a};
- const pos=take(Uint16Array,n*3),nor=take(Int8Array,n*3),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),col=take(Uint8Array,n*3),ro=take(Uint8Array,n),ma=take(Uint8Array,n*13),bl=take(Int8Array,n*3);if(o%2)o++;const idx=take(Uint16Array,meta.t*3);
- const g=new T.BufferGeometry(),P=new Float32Array(n*3),W=new Float32Array(n*4),C=new Float32Array(n*3);
- for(let i=0;i<n*3;i++){P[i]=pos[i]/65535*meta.sp+meta.lo[i%3];C[i]=(col[i]/255)**2}
+ const pos=take(Uint16Array,n*3),uv=take(Uint16Array,n*2),nor=take(Int8Array,n*3),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),ro=take(Uint8Array,n),ma=take(Uint8Array,n*13),bl=take(Int8Array,n*3);if(o%2)o++;const idx=take(Uint16Array,meta.t*3);
+ const g=new T.BufferGeometry(),P=new Float32Array(n*3),W=new Float32Array(n*4);
+ for(let i=0;i<n*3;i++)P[i]=pos[i]/65535*meta.sp+meta.lo[i%3];
  for(let i=0;i<n;i++){let s=0;for(let k=0;k<4;k++)s+=sw[i*4+k];for(let k=0;k<4;k++)W[i*4+k]=sw[i*4+k]/s}
- g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nor,3,true));g.setAttribute('hi',new T.BufferAttribute(new Float32Array(si),4));g.setAttribute('hw',new T.BufferAttribute(W,4));g.setAttribute('color',new T.BufferAttribute(C,3));
+ g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nor,3,true));g.setAttribute('hi',new T.BufferAttribute(new Float32Array(si),4));g.setAttribute('hw',new T.BufferAttribute(W,4));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
  for(let q=0;q<4;q++){const a=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let k=0;k<4;k++){const c=q*4+k;a[i*4+k]=c<13?ma[i*13+c]:c==15?ro[i]:0}g.setAttribute('m'+q,new T.BufferAttribute(a,4,true))}
  g.setAttribute('lid',new T.BufferAttribute(bl,3,true));
  g.setIndex(new T.BufferAttribute(idx,1));
- return {g,meta};
+ return {g,meta,haut,relief};
 }
 export class Buehne{
- constructor({g,meta}){
+ constructor({g,meta,haut,relief}){
   this.meta=meta;this.bi={};meta.b.forEach((b,i)=>this.bi[b[0]]=i);this.hd=meta.b.map(b=>va(b[2]));this.tl=meta.b.map(b=>va(b[3]));
   const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
   this.el=r.domElement;this.el.className='fig3';
   const s=this.s=new T.Scene();this.cam=new T.PerspectiveCamera(24,1.2,.1,30);
-  s.add(new T.HemisphereLight(0xf3f0dc,0x4b4a30,1.15));
-  const k=this.key=new T.DirectionalLight(0xfff1dc,2.9);k.castShadow=true;k.shadow.mapSize.set(1024,1024);const sc=k.shadow.camera;sc.left=-1.7;sc.right=1.7;sc.top=1.7;sc.bottom=-1.7;sc.near=.5;sc.far=9;k.shadow.bias=-.0006;k.shadow.normalBias=.012;k.shadow.radius=5;s.add(k,k.target);
+  s.add(new T.HemisphereLight(0xf6f4ea,0x77745a,1.75));
+  const k=this.key=new T.DirectionalLight(0xfff4e6,2.6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);const sc=k.shadow.camera;sc.left=-1.7;sc.right=1.7;sc.top=1.7;sc.bottom=-1.7;sc.near=.5;sc.far=9;k.shadow.bias=-.0006;k.shadow.normalBias=.012;k.shadow.radius=5;s.add(k,k.target);
   const rim=this.rim=new T.DirectionalLight(0xdfe9b8,1.5);s.add(rim,rim.target);
   // Figur: Haut folgt den Knochen über Dual-Quaternionen, damit Gelenke ihr Volumen behalten
   const nb=meta.b.length;this.dq=new Float32Array(nb*8);const ud=this.ud={value:this.dq},u=this.u=[0,1,2,3].map(()=>({value:new T.Vector4()}));this.uk={value:1};this.zu={value:0};this.sp={l:new Float32Array(16),r:new Float32Array(16)};const ul={value:this.sp.l},ur={value:this.sp.r};
@@ -37,10 +38,10 @@ float spann(){float s=step(0.,position.x);
 return m0.x*S(0)+m0.y*S(1)+m0.z*S(2)+m0.w*S(3)+m1.x*S(4)+m1.y*S(5)+m1.z*S(6)+m1.w*S(7)+m2.x*S(8)+m2.y*S(9)+m2.z*S(10)+m2.w*S(11)+m3.x*S(12);}`;
   const pos=`vec3 transformed=position+normal*spann()+lid*zu;transformed=dreh(transformed)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz));`;
   const haengen=h=>{h.uniforms.dq=ud;h.uniforms.spl=ul;h.uniforms.spr=ur;h.uniforms.zu=this.zu};
-  const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
+  const mt=new T.MeshStandardMaterial({map:haut,normalMap:relief,normalScale:new T.Vector2(.85,-.85),roughness:1,metalness:0});
   mt.onBeforeCompile=h=>{haengen(h);u.forEach((x,i)=>h.uniforms['u'+i]=x);h.uniforms.uk=this.uk;
    h.vertexShader=h.vertexShader.replace('#include <common>',kopf+'\nuniform vec4 u0,u1,u2,u3;varying float vM;varying float vR;').replace('#include <beginnormal_vertex>','haut();vec3 objectNormal=dreh(normal);').replace('#include <begin_vertex>',pos+'\nvec4 a0=m0*u0,a1=m1*u1,a2=m2*u2;vM=max(max(max(max(a0.x,a0.y),max(a0.z,a0.w)),max(max(a1.x,a1.y),max(a1.z,a1.w))),max(max(max(a2.x,a2.y),max(a2.z,a2.w)),m3.x*u3.x));vR=m3.w;');
-   h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nvarying float vM;varying float vR;uniform float uk;').replace('#include <color_fragment>','#include <color_fragment>\nfloat mm=smoothstep(.12,.62,vM)*clamp(vM*1.15,0.,1.);float hell=dot(diffuseColor.rgb,vec3(.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.13,.02)*(.25+1.05*hell+.10),mm*.84);').replace('#include <roughnessmap_fragment>','float roughnessFactor=vR;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(.55,.06,.0)*mm*uk;')};
+   h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nvarying float vM;varying float vR;uniform float uk;').replace('#include <map_fragment>','#include <map_fragment>\nfloat mm=smoothstep(.12,.62,vM)*clamp(vM*1.15,0.,1.);float hell=dot(diffuseColor.rgb,vec3(.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.13,.02)*(.25+1.05*hell+.10),mm*.84);').replace('#include <roughnessmap_fragment>','float roughnessFactor=vR;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(.55,.06,.0)*mm*uk;')};
   const md=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});md.onBeforeCompile=h=>{haengen(h);h.vertexShader=h.vertexShader.replace('#include <common>',kopf).replace('#include <begin_vertex>','haut();'+pos)};
   const m=this.m=new T.Mesh(g,mt);m.customDepthMaterial=md;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;s.add(m);
   // Boden und Geräte

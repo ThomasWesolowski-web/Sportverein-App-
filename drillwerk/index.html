@@ -140,6 +140,7 @@ form label{flex:1 1 130px;font-size:14px;font-weight:500}form input{display:bloc
   <section class="b"><h2>Verlauf</h2><div id="log" style="margin-top:8px"></div></section>
   <section class="b"><h2>Sicherung</h2><p class="mute" style="margin-top:6px;max-width:66ch">Deine Daten liegen nur auf diesem Gerät. Löschst du die App, sind sie weg. Mit einer Sicherungsdatei holst du sie zurück oder nimmst sie auf ein neues iPhone mit.</p><div class="acts" style="margin-top:14px"><button class="btn2" id="ex" type="button">Sicherung speichern</button><button class="btn2" id="im" type="button">Sicherung laden</button><input type="file" id="imf" accept=".json,application/json" hidden></div></section>
 </div>
+<p class="mute sm" style="text-align:center;margin:28px 0 8px">Drillwerk Version 9</p>
 </main>
 
 <style>
@@ -423,7 +424,8 @@ $('imf').onchange=async()=>{const f=$('imf').files[0];$('imf').value='';if(!f)re
 const app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 $('inst').hidden=app||!/iPhone|iPad/.test(navigator.userAgent)||!!ld(LK+'h',0);$('instx').onclick=()=>{sv(LK+'h',1);$('inst').hidden=true};
 if('serviceWorker'in navigator&&location.protocol!='file:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!P)toast('Neue Version geladen','Aktualisieren',()=>location.reload())})}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{/* neue Fassung sofort zeigen, aber nie mitten im Training */if(had)setInterval(()=>{if(!P&&!document.querySelector('dialog[open]'))location.reload()},800)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})})}
 navigator.storage?.persist?.().catch(()=>{});
 show();render();lade();
 }
